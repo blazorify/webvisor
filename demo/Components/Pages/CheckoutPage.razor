@@ -1,0 +1,20 @@
+@page "/checkout"
+
+<PageTitle>Checkout</PageTitle>
+
+<h1>Checkout</h1>
+
+@if (placed) {
+	<p role="status">Thank you, your order is placed.</p>
+} else {
+	<form class="demo-form" @onsubmit="PlaceOrderAsync">
+		<label>Name <input name="name" @bind="name" /></label>
+		<label>Email <input name="email" type="email" /></label>
+		<label>City <input name="city" class="wv-record" /></label>
+		<label>Card number <input name="card" autocomplete="cc-number" /></label>
+		<label>Password <input name="password" type="password" /></label>
+		<label><input type="checkbox" /> Gift wrap</label>
+		<div class="wv-mask">Delivery note shown only to you: leave at the door.</div>
+		<button type="submit" class="demo-button">Place order</button>
+	</form>
+}

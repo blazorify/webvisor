@@ -1,3 +1,4 @@
+using System;
 using Blazorify.Webvisor.Demo.Components;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,7 +12,10 @@ namespace Blazorify.Webvisor.Demo {
 			builder.Services.AddRazorComponents()
 				.AddInteractiveServerComponents();
 
-			builder.Services.AddBlazorifyWebvisor();
+			builder.Services.AddBlazorifyWebvisor(options => {
+				options.StoragePath = "webvisor";
+				options.SessionIdleTimeout = TimeSpan.FromMinutes(5);
+			});
 
 			var app = builder.Build();
 
@@ -25,6 +29,7 @@ namespace Blazorify.Webvisor.Demo {
 			app.UseAntiforgery();
 
 			app.MapStaticAssets();
+			app.MapBlazorifyWebvisor();
 			app.MapRazorComponents<App>()
 				.AddInteractiveServerRenderMode();
 

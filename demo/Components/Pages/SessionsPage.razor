@@ -1,0 +1,11 @@
+@page "/sessions"
+
+<PageTitle>Sessions</PageTitle>
+
+<h1>Sessions</h1>
+
+<WebvisorSessionList Href="@(id => $"sessions/{id}")" />
+
+<h2>Reached checkout, never ordered</h2>
+
+<WebvisorSessionList Href="@(id => $"sessions/{id}")" Tagged="checkout" NotTagged="order-placed" />
