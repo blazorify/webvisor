@@ -84,6 +84,22 @@
 		return value;
 	}
 
+	// A field's checked and value attributes only hold its starting state. What the visitor sees is in the
+	// properties, which frameworks set without touching (or while rewriting) the attributes.
+	function currentAttribute(element, name) {
+		if (name === "checked" && element.tagName === "INPUT" && (element.type === "checkbox" || element.type === "radio")) {
+			return element.checked ? "" : null;
+		}
+
+		if (name === "value" && (element.tagName === "INPUT" || element.tagName === "TEXTAREA")) {
+			return maskValue(element, element.value);
+		}
+
+		const value = element.getAttribute(name);
+
+		return value === null ? null : attributeValue(element, name, value);
+	}
+
 	function serializeAttributes(element) {
 		const attributes = {};
 
@@ -335,9 +351,7 @@
 
 			for (const name of names) {
 				if (!name.startsWith("on")) {
-					const value = element.getAttribute(name);
-
-					attributeChanges.push([ids.get(element), name, value === null ? null : attributeValue(element, name, value)]);
+					attributeChanges.push([ids.get(element), name, currentAttribute(element, name)]);
 				}
 			}
 		}

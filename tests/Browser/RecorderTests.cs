@@ -107,6 +107,34 @@ public class RecorderTests : IClassFixture<BrowserHost> {
 		Assert.True(Element(recording, "id", "gift")[3].TryGetProperty("checked", out _));
 	}
 
+	// Frameworks such as Blazor set the checked and value properties and may rewrite or drop the attributes
+	// afterwards. The browser keeps showing what the visitor did, so the recording must too.
+	[Fact]
+	public async Task FieldState_FollowsWhatTheVisitorSees_NotTheAttributes() {
+		var recording = await RecordAsync("""
+			<label><input id="gift" type="checkbox" checked /> Gift wrap</label>
+			<label><input id="news" type="checkbox" /> Newsletter</label>
+			<input id="city" class="wv-record" value="Old" />
+			""", async page => {
+				await page.ClickAsync("text=Newsletter");
+				await page.ClickAsync("text=Gift wrap");
+				await page.FillAsync("#city", "Chisinau");
+				await page.EvaluateAsync("""
+					async () => {
+						document.getElementById("news").setAttribute("checked", "");
+						document.getElementById("news").removeAttribute("checked");
+						document.getElementById("gift").setAttribute("checked", "");
+						document.getElementById("city").setAttribute("value", "Old");
+						await new Promise(resolve => setTimeout(resolve, 50));
+					}
+					""");
+			});
+
+		Assert.True(Element(recording, "id", "news")[3].TryGetProperty("checked", out _));
+		Assert.False(Element(recording, "id", "gift")[3].TryGetProperty("checked", out _));
+		Assert.Equal("Chisinau", Element(recording, "id", "city")[3].GetProperty("value").GetString());
+	}
+
 	[Fact]
 	public async Task MaskedAndBlockedContent_NeverLeavesTheBrowser() {
 		var recording = await RecordAsync("""
