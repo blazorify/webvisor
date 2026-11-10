@@ -74,6 +74,18 @@ public class WebvisorSessionListTests : BunitContext {
 	}
 
 	[Fact]
+	public async Task Render_WhenFilterHidesEverySession_SaysNoneMatch() {
+		await RecordAsync(1, "checkout", "order-placed");
+
+		var list = this.Render<WebvisorSessionList>(parameters => parameters
+			.Add(component => component.Tagged, "checkout")
+			.Add(component => component.NotTagged, "order-placed"));
+
+		list.WaitForAssertion(() => Assert.Contains("No sessions match", list.Markup));
+		Assert.DoesNotContain("No sessions recorded yet", list.Markup);
+	}
+
+	[Fact]
 	public void Render_WithoutSessions_SaysSo() {
 		var list = this.Render<WebvisorSessionList>();
 

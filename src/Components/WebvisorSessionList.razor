@@ -2,8 +2,10 @@
 
 @if (sessions is null) {
 	<p class="webvisor-empty">Loading sessions…</p>
-} else if (sessions.Count == 0) {
+} else if (sessions.Count == 0 && recorded == 0) {
 	<p class="webvisor-empty">No sessions recorded yet.</p>
+} else if (sessions.Count == 0) {
+	<p class="webvisor-empty">No sessions match.</p>
 } else {
 	<table class="webvisor-sessions">
 		<thead>
