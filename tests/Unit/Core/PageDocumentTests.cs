@@ -144,5 +144,7 @@ public class PageDocumentTests {
 	public void Event_WithoutKindAndTime_IsRejected() {
 		Assert.Throws<FormatException>(() => SessionEvent.Parse("""["click"]"""));
 		Assert.Throws<FormatException>(() => SessionEvent.Parse("""{"kind": 1}"""));
+		Assert.Throws<FormatException>(() => SessionEvent.Parse("""[42, 1000]"""));
+		Assert.Throws<FormatException>(() => SessionEvent.Parse("""[3, 1000, 5]"""));
 	}
 }
