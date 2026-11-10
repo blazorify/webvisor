@@ -199,4 +199,29 @@ public class IngestEndpointsTests : IAsyncLifetime {
 
 		Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
 	}
+
+	[Theory]
+	[InlineData("/_webvisor/recorder.js", "BlazorifyWebvisor")]
+	[InlineData("/_webvisor/player.js", "export async function create")]
+	public async Task Scripts_AreServedFromTheLibrary(string path, string expected) {
+		var response = await this.client.GetAsync(path);
+		var script = await response.Content.ReadAsStringAsync();
+
+		Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+		Assert.Equal("text/javascript", response.Content.Headers.ContentType!.MediaType);
+		Assert.Contains(expected, script);
+		Assert.NotNull(response.Headers.ETag);
+	}
+
+	[Fact]
+	public async Task Scripts_WithMatchingETag_AreNotSentAgain() {
+		var first = await this.client.GetAsync("/_webvisor/recorder.js");
+		var request = new HttpRequestMessage(HttpMethod.Get, "/_webvisor/recorder.js");
+
+		request.Headers.IfNoneMatch.Add(first.Headers.ETag!);
+
+		var second = await this.client.SendAsync(request);
+
+		Assert.Equal(HttpStatusCode.NotModified, second.StatusCode);
+	}
 }

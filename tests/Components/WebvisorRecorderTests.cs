@@ -15,7 +15,7 @@ public class WebvisorRecorderTests : BunitContext {
 
 		var script = this.Render<WebvisorRecorder>().Find("script");
 
-		Assert.Equal("_content/Blazorify.Webvisor/webvisor.recorder.js", script.GetAttribute("src"));
+		Assert.Equal("/_recordings/recorder.js", script.GetAttribute("src"));
 		Assert.Equal("/_recordings", script.GetAttribute("data-endpoint"));
 		Assert.Equal("300000", script.GetAttribute("data-idle-timeout"));
 		Assert.Equal("true", script.GetAttribute("data-autostart"));

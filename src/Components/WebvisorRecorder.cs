@@ -28,7 +28,7 @@ namespace Blazorify.Webvisor.Components {
 			var options = this.Options.Value;
 
 			builder.OpenElement(0, "script");
-			builder.AddAttribute(1, "src", "_content/Blazorify.Webvisor/webvisor.recorder.js");
+			builder.AddAttribute(1, "src", $"{options.RoutePrefix}/recorder.js");
 			builder.AddAttribute(2, "data-endpoint", options.RoutePrefix);
 			builder.AddAttribute(3, "data-idle-timeout", options.SessionIdleTimeout.TotalMilliseconds.ToString(CultureInfo.InvariantCulture));
 			builder.AddAttribute(4, "data-autostart", this.Consent ? "true" : "false");
