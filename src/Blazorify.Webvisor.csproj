@@ -12,7 +12,7 @@
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <RepositoryUrl>https://github.com/blazorify/webvisor</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <Version>1.0.0</Version>
+    <Version>0.0.1</Version>
     <Authors>lambidu</Authors>
     <Company>Blazorify</Company>
     <Configurations>Debug;Release</Configurations>
