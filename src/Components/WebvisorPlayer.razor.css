@@ -1,0 +1,162 @@
+.webvisor-player {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+
+.webvisor-stage {
+	position: relative;
+	overflow: hidden;
+	min-height: 12rem;
+	border: 1px solid #d0d7de;
+	border-radius: 6px;
+	background: #f6f8fa;
+}
+
+.webvisor-stage ::deep .webvisor-screen {
+	position: absolute;
+	top: 0;
+	left: 0;
+	transform-origin: 0 0;
+}
+
+.webvisor-stage ::deep .webvisor-frame {
+	display: block;
+	border: 0;
+	background: #ffffff;
+}
+
+.webvisor-stage ::deep .webvisor-overlay {
+	position: absolute;
+	top: 0;
+	left: 0;
+	overflow: hidden;
+}
+
+.webvisor-stage ::deep .webvisor-cursor {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 12px;
+	height: 12px;
+	margin: -6px 0 0 -6px;
+	border: 2px solid #ffffff;
+	border-radius: 50%;
+	background: #cf222e;
+	box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
+	transition: transform 50ms linear;
+}
+
+.webvisor-stage ::deep .webvisor-ripple {
+	position: absolute;
+	width: 32px;
+	height: 32px;
+	margin: -16px 0 0 -16px;
+	border: 2px solid #cf222e;
+	border-radius: 50%;
+	animation: webvisor-ripple 600ms ease-out forwards;
+}
+
+.webvisor-stage ::deep .webvisor-bubble {
+	position: absolute;
+	top: 1rem;
+	left: 50%;
+	padding: 0.4rem 0.8rem;
+	border-radius: 999px;
+	background: rgba(31, 35, 40, 0.85);
+	color: #ffffff;
+	font-size: 0.875rem;
+	opacity: 0;
+	transform: translateX(-50%);
+	transition: opacity 200ms;
+	pointer-events: none;
+}
+
+.webvisor-stage ::deep .webvisor-bubble-visible {
+	opacity: 1;
+}
+
+@keyframes webvisor-ripple {
+	from {
+		opacity: 1;
+		transform: scale(0.3);
+	}
+
+	to {
+		opacity: 0;
+		transform: scale(1.2);
+	}
+}
+
+.webvisor-controls {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.webvisor-time {
+	font-variant-numeric: tabular-nums;
+}
+
+.webvisor-timeline {
+	position: relative;
+	height: 1.25rem;
+	border-radius: 4px;
+	background: #ddf4ff;
+	cursor: pointer;
+}
+
+.webvisor-gap {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	background: repeating-linear-gradient(45deg, #d0d7de, #d0d7de 4px, #eaeef2 4px, #eaeef2 8px);
+}
+
+.webvisor-progress {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	border-right: 2px solid #0969da;
+	background: rgba(9, 105, 218, 0.15);
+	pointer-events: none;
+}
+
+.webvisor-marker {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 2px;
+	margin-left: -1px;
+	background: #57606a;
+}
+
+.webvisor-marker-rage-click,
+.webvisor-marker-error {
+	width: 4px;
+	margin-left: -2px;
+	background: #cf222e;
+}
+
+.webvisor-marker-navigation {
+	background: #0969da;
+}
+
+.webvisor-marker-tag {
+	background: #1a7f37;
+}
+
+.webvisor-pages {
+	margin: 0;
+	padding-left: 1.25rem;
+}
+
+.webvisor-page button {
+	margin-right: 0.5rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.webvisor-url {
+	overflow-wrap: anywhere;
+}
