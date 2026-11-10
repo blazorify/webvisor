@@ -27,6 +27,7 @@
 	let lastMove = 0;
 	let lastUrl = location.href;
 	const scrollTimers = new Map();
+	const lastValues = new WeakMap();
 
 	// Serialization
 
@@ -408,13 +409,17 @@
 			return;
 		}
 
-		activity();
+		const isToggle = element.type === "checkbox" || element.type === "radio";
+		const value = isToggle ? element.checked : maskValue(element, element.value ?? "");
 
-		if (element.type === "checkbox" || element.type === "radio") {
-			push([6, Date.now(), ids.get(element), element.checked]);
-		} else if ("value" in element) {
-			push([6, Date.now(), ids.get(element), maskValue(element, element.value)]);
+		// Most fields fire both input and change for the same edit.
+		if (lastValues.get(element) === value) {
+			return;
 		}
+
+		lastValues.set(element, value);
+		activity();
+		push([6, Date.now(), ids.get(element), value]);
 	}
 
 	function onNavigation() {
