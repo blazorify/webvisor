@@ -1,0 +1,40 @@
+@namespace Blazorify.Webvisor.Components
+
+@if (sessions is null) {
+	<p class="webvisor-empty">Loading sessions…</p>
+} else if (sessions.Count == 0) {
+	<p class="webvisor-empty">No sessions recorded yet.</p>
+} else {
+	<table class="webvisor-sessions">
+		<thead>
+			<tr>
+				<th>Started</th>
+				<th>Duration</th>
+				<th>Entry page</th>
+				<th>Pages</th>
+				<th>Clicks</th>
+				<th>Errors</th>
+				<th>Tags</th>
+			</tr>
+		</thead>
+		<tbody>
+			@foreach (var session in sessions) {
+				<tr>
+					<td>
+						@if (Href is null) {
+							@session.Started.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+						} else {
+							<a href="@Href(session.Id)">@session.Started.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</a>
+						}
+					</td>
+					<td>@TimeText.Format(session.Duration)</td>
+					<td class="webvisor-url">@(session.Pages.Count > 0 ? session.Pages[0] : "")</td>
+					<td>@session.Pages.Count</td>
+					<td>@session.Clicks</td>
+					<td>@session.Errors</td>
+					<td>@String.Join(", ", session.Tags)</td>
+				</tr>
+			}
+		</tbody>
+	</table>
+}
