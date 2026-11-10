@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using Blazorify.Webvisor.Ingest;
 using Blazorify.Webvisor.Options;
+using Blazorify.Webvisor.Replay;
 using Blazorify.Webvisor.Storage;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
@@ -19,6 +20,7 @@ namespace Microsoft.Extensions.DependencyInjection {
 
 			services.TryAddSingleton(TimeProvider.System);
 			services.TryAddSingleton<SessionTokens>();
+			services.TryAddSingleton<ReplayService>();
 			services.TryAddSingleton<IWebvisorStore>(provider => {
 				var options = provider.GetRequiredService<IOptions<BlazorifyWebvisorOptions>>().Value;
 				var environment = provider.GetRequiredService<IHostEnvironment>();
