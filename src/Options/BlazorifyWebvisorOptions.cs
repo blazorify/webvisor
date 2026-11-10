@@ -8,11 +8,6 @@ namespace Blazorify.Webvisor.Options {
 		public String StoragePath { get; set; } = "webvisor";
 
 		/// <summary>
-		/// Path prefix of the endpoints the recorder sends events to.
-		/// </summary>
-		public String RoutePrefix { get; set; } = "/_webvisor";
-
-		/// <summary>
 		/// How long a visitor may stay idle before the next activity starts a new session.
 		/// </summary>
 		public TimeSpan SessionIdleTimeout { get; set; } = TimeSpan.FromMinutes(30);

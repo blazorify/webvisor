@@ -1,18 +1,18 @@
+using System;
 using Blazorify.Webvisor.Ingest;
-using Blazorify.Webvisor.Options;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 
 namespace Microsoft.AspNetCore.Builder {
 	public static class MapBlazorifyWebvisorExtension {
+		// Under the same system prefix as the other Blazorify libraries, so it can never collide with a page of the site.
+		internal const String BasePath = "/_blazorify/webvisor";
+
 		/// <summary>
 		/// Maps the recorder and player scripts and the endpoints the recorder sends events to. They are anonymous by design; chain rate limiting onto the returned group if needed.
 		/// </summary>
 		public static RouteGroupBuilder MapBlazorifyWebvisor(this IEndpointRouteBuilder endpoints) {
-			var options = endpoints.ServiceProvider.GetRequiredService<IOptions<BlazorifyWebvisorOptions>>().Value;
-			var group = endpoints.MapGroup(options.RoutePrefix);
+			var group = endpoints.MapGroup(BasePath);
 
 			group.MapGet("/recorder.js", ScriptEndpoints.Recorder);
 			group.MapGet("/player.js", ScriptEndpoints.Player);

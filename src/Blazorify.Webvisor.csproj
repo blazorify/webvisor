@@ -31,9 +31,8 @@
     <InternalsVisibleTo Include="Blazorify.Webvisor.Tests.Components" />
   </ItemGroup>
 
-  <!-- Served from the library's own endpoint, so nothing is copied into the consuming app's wwwroot or publish output. -->
   <ItemGroup>
-    <EmbeddedResource Include="Scripts\*.js" LogicalName="Blazorify.Webvisor.Scripts.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Resources/Scripts/*.js" />
   </ItemGroup>
 
   <ItemGroup>

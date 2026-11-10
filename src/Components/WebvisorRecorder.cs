@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using Blazorify.Webvisor.Options;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.Extensions.Options;
@@ -28,8 +29,8 @@ namespace Blazorify.Webvisor.Components {
 			var options = this.Options.Value;
 
 			builder.OpenElement(0, "script");
-			builder.AddAttribute(1, "src", $"{options.RoutePrefix}/recorder.js");
-			builder.AddAttribute(2, "data-endpoint", options.RoutePrefix);
+			builder.AddAttribute(1, "src", $"{MapBlazorifyWebvisorExtension.BasePath}/recorder.js");
+			builder.AddAttribute(2, "data-endpoint", MapBlazorifyWebvisorExtension.BasePath);
 			builder.AddAttribute(3, "data-idle-timeout", options.SessionIdleTimeout.TotalMilliseconds.ToString(CultureInfo.InvariantCulture));
 			builder.AddAttribute(4, "data-autostart", this.Consent ? "true" : "false");
 			builder.CloseElement();

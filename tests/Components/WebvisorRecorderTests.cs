@@ -8,15 +8,12 @@ namespace Blazorify.Webvisor.Tests.Components;
 public class WebvisorRecorderTests : BunitContext {
 	[Fact]
 	public void Render_WritesScriptWithEndpointAndIdleTimeout() {
-		this.Services.AddBlazorifyWebvisor(options => {
-			options.RoutePrefix = "/_recordings";
-			options.SessionIdleTimeout = TimeSpan.FromMinutes(5);
-		});
+		this.Services.AddBlazorifyWebvisor(options => options.SessionIdleTimeout = TimeSpan.FromMinutes(5));
 
 		var script = this.Render<WebvisorRecorder>().Find("script");
 
-		Assert.Equal("/_recordings/recorder.js", script.GetAttribute("src"));
-		Assert.Equal("/_recordings", script.GetAttribute("data-endpoint"));
+		Assert.Equal("/_blazorify/webvisor/recorder.js", script.GetAttribute("src"));
+		Assert.Equal("/_blazorify/webvisor", script.GetAttribute("data-endpoint"));
 		Assert.Equal("300000", script.GetAttribute("data-idle-timeout"));
 		Assert.Equal("true", script.GetAttribute("data-autostart"));
 	}

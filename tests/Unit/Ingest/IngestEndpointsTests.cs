@@ -64,14 +64,14 @@ public class IngestEndpointsTests : IAsyncLifetime {
 	}
 
 	private async Task<string> CreateSessionAsync() {
-		var response = await this.client.PostAsync("/_webvisor/sessions", null);
+		var response = await this.client.PostAsync("/_blazorify/webvisor/sessions", null);
 		var session = await response.Content.ReadFromJsonAsync<SessionResponse>();
 
 		return session!.Token;
 	}
 
 	private Task<HttpResponseMessage> SendAsync(string token, string json) {
-		return this.client.PostAsync($"/_webvisor/sessions/{token}/events", new StringContent(json, Encoding.UTF8, "application/json"));
+		return this.client.PostAsync($"/_blazorify/webvisor/sessions/{token}/events", new StringContent(json, Encoding.UTF8, "application/json"));
 	}
 
 	private async Task<WebvisorSession> OnlySessionAsync() {
@@ -82,7 +82,7 @@ public class IngestEndpointsTests : IAsyncLifetime {
 
 	[Fact]
 	public async Task CreateSession_ReturnsTokenAndStoresSession() {
-		var request = new HttpRequestMessage(HttpMethod.Post, "/_webvisor/sessions");
+		var request = new HttpRequestMessage(HttpMethod.Post, "/_blazorify/webvisor/sessions");
 
 		request.Headers.UserAgent.ParseAdd("Firefox/140");
 
@@ -98,7 +98,7 @@ public class IngestEndpointsTests : IAsyncLifetime {
 	public async Task CreateSession_WhenNotSampled_RecordsNothing() {
 		await this.StartAsync(options => options.SampleRate = 0);
 
-		var response = await this.client.PostAsync("/_webvisor/sessions", null);
+		var response = await this.client.PostAsync("/_blazorify/webvisor/sessions", null);
 
 		Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
 	}
@@ -140,7 +140,7 @@ public class IngestEndpointsTests : IAsyncLifetime {
 			gzip.Write(Encoding.UTF8.GetBytes("""[[2, 1000, 1, 1]]"""));
 		}
 
-		var response = await this.client.PostAsync($"/_webvisor/sessions/{token}/events", new ByteArrayContent(compressed.ToArray()));
+		var response = await this.client.PostAsync($"/_blazorify/webvisor/sessions/{token}/events", new ByteArrayContent(compressed.ToArray()));
 
 		Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
 	}
@@ -201,8 +201,8 @@ public class IngestEndpointsTests : IAsyncLifetime {
 	}
 
 	[Theory]
-	[InlineData("/_webvisor/recorder.js", "BlazorifyWebvisor")]
-	[InlineData("/_webvisor/player.js", "export async function create")]
+	[InlineData("/_blazorify/webvisor/recorder.js", "BlazorifyWebvisor")]
+	[InlineData("/_blazorify/webvisor/player.js", "export async function create")]
 	public async Task Scripts_AreServedFromTheLibrary(string path, string expected) {
 		var response = await this.client.GetAsync(path);
 		var script = await response.Content.ReadAsStringAsync();
@@ -215,8 +215,8 @@ public class IngestEndpointsTests : IAsyncLifetime {
 
 	[Fact]
 	public async Task Scripts_WithMatchingETag_AreNotSentAgain() {
-		var first = await this.client.GetAsync("/_webvisor/recorder.js");
-		var request = new HttpRequestMessage(HttpMethod.Get, "/_webvisor/recorder.js");
+		var first = await this.client.GetAsync("/_blazorify/webvisor/recorder.js");
+		var request = new HttpRequestMessage(HttpMethod.Get, "/_blazorify/webvisor/recorder.js");
 
 		request.Headers.IfNoneMatch.Add(first.Headers.ETag!);
 

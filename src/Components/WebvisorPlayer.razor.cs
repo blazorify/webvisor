@@ -3,10 +3,9 @@ using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Blazorify.Webvisor.Core.Replay;
-using Blazorify.Webvisor.Options;
 using Blazorify.Webvisor.Replay;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Components;
-using Microsoft.Extensions.Options;
 using Microsoft.JSInterop;
 
 namespace Blazorify.Webvisor.Components {
@@ -32,9 +31,6 @@ namespace Blazorify.Webvisor.Components {
 
 		[Inject]
 		private IJSRuntime JS { get; set; } = null!;
-
-		[Inject]
-		private IOptions<BlazorifyWebvisorOptions> Options { get; set; } = null!;
 
 		[Parameter]
 		public Guid SessionId { get; set; }
@@ -66,7 +62,7 @@ namespace Blazorify.Webvisor.Components {
 			var gaps = timeline.Gaps.Select(gap => new[] { gap.Start, gap.End }).ToArray();
 
 			this.reference = DotNetObjectReference.Create(this);
-			this.module = await this.JS.InvokeAsync<IJSObjectReference>("import", $"{this.Options.Value.RoutePrefix}/player.js");
+			this.module = await this.JS.InvokeAsync<IJSObjectReference>("import", $"{MapBlazorifyWebvisorExtension.BasePath}/player.js");
 
 			if (this.module is null) {
 				return;

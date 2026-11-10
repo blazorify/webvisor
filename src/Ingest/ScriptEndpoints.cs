@@ -7,7 +7,7 @@ using Microsoft.Net.Http.Headers;
 
 namespace Blazorify.Webvisor.Ingest {
 	/// <summary>
-	/// Serves the recorder and player scripts embedded in the library.
+	/// Serves the recorder and player scripts embedded in the library, so nothing is copied into the consuming app.
 	/// </summary>
 	internal static class ScriptEndpoints {
 		private static readonly ConcurrentDictionary<String, (Byte[] Content, EntityTagHeaderValue Tag)> Scripts = new();
@@ -27,7 +27,7 @@ namespace Blazorify.Webvisor.Ingest {
 		}
 
 		private static (Byte[] Content, EntityTagHeaderValue Tag) Load(String name) {
-			using var stream = typeof(ScriptEndpoints).Assembly.GetManifestResourceStream($"Blazorify.Webvisor.Scripts.{name}")
+			using var stream = typeof(ScriptEndpoints).Assembly.GetManifestResourceStream($"Blazorify.Webvisor.Resources.Scripts.{name}")
 				?? throw new InvalidOperationException($"The embedded script {name} is missing.");
 			using var buffer = new MemoryStream();
 
