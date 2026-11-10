@@ -154,6 +154,10 @@ class Player {
 	}
 
 	resize(width, height) {
+		// A page loaded in a hidden tab can report a zero viewport.
+		width = width || 1280;
+		height = height || 720;
+
 		this.width = width;
 		this.height = height;
 		this.iframe.style.width = `${width}px`;
