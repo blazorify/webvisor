@@ -1,0 +1,73 @@
+# Blazorify.Webvisor
+
+Blazorify.Webvisor is a self-hosted session replay library for Blazor. It records how visitors move, scroll, click and type on your site, stores the recordings on your own server, and plays them back in your admin on a timeline.
+
+Recordings never leave your server. There is no third-party service and no dependency beyond ASP.NET Core.
+
+> **Status:** early preview. The public API is being designed and will change.
+
+## Installation
+
+Install the package via NuGet:
+
+```bash
+dotnet add package Blazorify.Webvisor
+```
+
+## Usage
+
+### 1. Register the services
+Add `Blazorify.Webvisor` services and endpoints in `Program.cs`:
+
+```csharp
+builder.Services.AddBlazorifyWebvisor(options => {
+	options.StoragePath = "/data/webvisor";
+	options.Retention = TimeSpan.FromDays(15);
+	options.SessionIdleTimeout = TimeSpan.FromMinutes(30);
+});
+
+app.MapBlazorifyWebvisor();
+```
+
+### 2. Record visitors
+Add the recorder at the end of `<body>` in `App.razor`:
+
+```razor
+<WebvisorRecorder />
+```
+
+Input values are recorded as asterisks unless a field opts in:
+
+```razor
+<input name="email" />                  @* replayed as ***** *@
+<input name="city" class="wv-record" />  @* replayed as typed *@
+<div class="chat wv-mask">...</div>     @* text masked *@
+<div class="wv-block">...</div>         @* replaced with an empty box *@
+```
+
+### 3. Watch sessions
+Add the session list and the player to your admin pages:
+
+```razor
+<WebvisorSessionList Href="@(id => $"/admin/webvisor/{id}")" />
+
+<WebvisorPlayer SessionId="@this.Id" />
+```
+
+---
+
+## Documentation
+
+More details coming soon.
+
+## Prerequisites
+
+- .NET 10 SDK
+
+## Contributing
+
+Contributions are welcome. Please open an issue to discuss a change before sending a pull request.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
