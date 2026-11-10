@@ -1,21 +1,23 @@
 name: preview
 
+# Direct pushes never publish. A package goes out only when a pull request into dev is merged.
 on:
-  push:
-    branches:
-      - dev
   pull_request:
+    types: [opened, synchronize, reopened, closed]
     branches:
       - dev
 
 jobs:
   build-and-test:
     name: Build and Test
+    if: github.event.action != 'closed' || github.event.pull_request.merged
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || '' }}
 
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v4
@@ -34,7 +36,7 @@ jobs:
   publish-preview:
     name: Publish Preview to NuGet
     needs: build-and-test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    if: github.event.action == 'closed' && github.event.pull_request.merged
     runs-on: ubuntu-latest
 
     # id-token lets the job exchange a GitHub OIDC token for a short-lived NuGet key,
@@ -46,6 +48,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || '' }}
 
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v4

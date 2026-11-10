@@ -1,18 +1,23 @@
 name: release
 
+# Direct pushes never publish. A package goes out only when a pull request into main is merged.
 on:
-  push:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
     branches:
       - main
 
 jobs:
   build-and-test:
     name: Build and Test
+    if: github.event.action != 'closed' || github.event.pull_request.merged
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || '' }}
 
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v4
@@ -31,7 +36,7 @@ jobs:
   publish-release:
     name: Publish Release to NuGet
     needs: build-and-test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event.action == 'closed' && github.event.pull_request.merged
     runs-on: ubuntu-latest
 
     # Naming any permission drops the rest to none, so contents is restated for
@@ -43,6 +48,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || '' }}
 
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v4
