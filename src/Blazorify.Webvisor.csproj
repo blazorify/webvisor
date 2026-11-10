@@ -29,6 +29,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Blazorify.Webvisor.Tests.Unit" />
     <InternalsVisibleTo Include="Blazorify.Webvisor.Tests.Components" />
+    <InternalsVisibleTo Include="Blazorify.Webvisor.Tests.Browser" />
   </ItemGroup>
 
   <ItemGroup>
