@@ -30,7 +30,7 @@
 						}
 					</td>
 					<td>@TimeText.Format(session.Duration)</td>
-					<td class="webvisor-url">@(session.Pages.Count > 0 ? session.Pages[0] : "")</td>
+					<td class="webvisor-url" title="@(session.Pages.Count > 0 ? session.Pages[0] : null)">@(session.Pages.Count > 0 ? UrlText.Path(session.Pages[0]) : "")</td>
 					<td>@session.Pages.Count</td>
 					<td>@session.Clicks</td>
 					<td>@session.Errors</td>

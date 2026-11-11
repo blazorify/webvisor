@@ -53,7 +53,8 @@ public class WebvisorSessionListTests : BunitContext {
 
 		Assert.Equal($"/admin/webvisor/{id}", row.QuerySelector("a")!.GetAttribute("href"));
 		Assert.Contains("6:40", row.TextContent);
-		Assert.Contains("https://shop.test/", row.TextContent);
+		Assert.Equal("/", row.QuerySelector(".webvisor-url")!.TextContent);
+		Assert.Equal("https://shop.test/", row.QuerySelector(".webvisor-url")!.GetAttribute("title"));
 		Assert.Contains("checkout", row.TextContent);
 	}
 

@@ -41,7 +41,7 @@
 				<li class="webvisor-page">
 					<button type="button" class="webvisor-link" @onclick="() => SeekToAsync(visited.At)">
 						<span class="webvisor-at">@TimeText.Format(visited.At)</span>
-						<span class="webvisor-url" title="@visited.Url">@PathOf(visited.Url)</span>
+						<span class="webvisor-url" title="@visited.Url">@UrlText.Path(visited.Url)</span>
 					</button>
 				</li>
 			}

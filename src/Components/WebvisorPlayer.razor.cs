@@ -175,10 +175,6 @@ namespace Blazorify.Webvisor.Components {
 			return this.SetSkipIdleAsync(args.Value is true);
 		}
 
-		private static String PathOf(String url) {
-			return Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri.PathAndQuery : url;
-		}
-
 		private String Percent(Int64 time) {
 			var span = this.recording!.Timeline.End - this.recording.Timeline.Start;
 
