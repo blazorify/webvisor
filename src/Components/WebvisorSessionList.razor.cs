@@ -34,6 +34,12 @@ namespace Blazorify.Webvisor.Components {
 		[Parameter]
 		public String? NotTagged { get; set; }
 
+		/// <summary>
+		/// Extra classes for the table, so it can take the site's own table styling.
+		/// </summary>
+		[Parameter]
+		public String? Class { get; set; }
+
 		protected override async Task OnParametersSetAsync() {
 			var all = await this.Store.ListAsync();
 

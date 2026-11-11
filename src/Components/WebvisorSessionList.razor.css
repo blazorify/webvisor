@@ -5,12 +5,43 @@
 
 .webvisor-sessions th,
 .webvisor-sessions td {
-	padding: 0.4rem 0.6rem;
-	border-bottom: 1px solid #d0d7de;
+	padding: 0.5rem 0.75rem;
+	border-bottom: 1px solid var(--webvisor-border, color-mix(in srgb, currentColor 20%, transparent));
 	text-align: left;
-	vertical-align: top;
+	vertical-align: middle;
+}
+
+.webvisor-sessions th {
+	color: var(--webvisor-muted, color-mix(in srgb, currentColor 65%, transparent));
+	font-weight: 600;
+}
+
+.webvisor-sessions th:nth-child(n+4):nth-child(-n+6),
+.webvisor-sessions td:nth-child(n+4):nth-child(-n+6) {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.webvisor-sessions td:first-child,
+.webvisor-sessions td:nth-child(2) {
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.webvisor-sessions tbody tr:hover {
+	background: var(--webvisor-surface, color-mix(in srgb, currentColor 4%, transparent));
 }
 
 .webvisor-url {
 	overflow-wrap: anywhere;
+}
+
+.webvisor-tag {
+	display: inline-block;
+	margin: 0 0.25rem 0.125rem 0;
+	padding: 0.1rem 0.5rem;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--webvisor-accent, #0969da) 15%, transparent);
+	color: inherit;
+	font-size: 0.8125rem;
 }

@@ -58,6 +58,18 @@ public class WebvisorSessionListTests : BunitContext {
 	}
 
 	[Fact]
+	public async Task Render_ShowsTagsAsPillsAndTakesTableClass() {
+		await RecordAsync(5, "checkout", "order-placed");
+
+		var list = this.Render<WebvisorSessionList>(parameters => parameters.Add(component => component.Class, "table table-sm"));
+
+		list.WaitForAssertion(() => list.Find("tbody tr"));
+
+		Assert.Equal("webvisor-sessions table table-sm", list.Find("table").ClassName);
+		Assert.Equal(["checkout", "order-placed"], list.FindAll("tbody tr .webvisor-tag").Select(tag => tag.TextContent));
+	}
+
+	[Fact]
 	public async Task Render_WithTagFilters_ShowsOnlyAbandonedCheckouts() {
 		var abandoned = await RecordAsync(10, "checkout");
 		await RecordAsync(5, "checkout", "order-placed");
