@@ -1,0 +1,44 @@
+@namespace Blazorify.Webvisor.Components
+
+@if (missing) {
+	<p class="webvisor-empty">This session no longer exists.</p>
+} else if (recording is null) {
+	<p class="webvisor-empty">Loading session…</p>
+} else {
+	<div class="webvisor-player">
+		<div class="webvisor-stage" @ref="stage"></div>
+
+		<div class="webvisor-controls">
+			<button type="button" class="webvisor-play" @onclick="TogglePlayAsync">@(playing ? "Pause" : "Play")</button>
+			<span class="webvisor-time">@TimeText.Format(Elapsed) / @TimeText.Format(Duration)</span>
+			<select class="webvisor-speed" @onchange="ChangeSpeedAsync">
+				@foreach (var speed in Speeds) {
+					<option value="@speed">@(speed)×</option>
+				}
+			</select>
+			<label class="webvisor-skip">
+				<input type="checkbox" checked="@skipIdle" @onchange="ToggleSkipIdleAsync" />
+				Skip idle time
+			</label>
+		</div>
+
+		<div class="webvisor-timeline" @ref="timeline">
+			@foreach (var gap in recording.Timeline.Gaps) {
+				<div class="webvisor-gap" style="left:@Percent(gap.Start)%;width:@Width(gap.Start, gap.End)%" title="Idle for @TimeText.Format(TimeSpan.FromMilliseconds(gap.End - gap.Start))"></div>
+			}
+			@foreach (var marker in recording.Timeline.Markers) {
+				<div class="webvisor-marker webvisor-marker-@MarkerClass(marker.Kind)" style="left:@Percent(marker.Time)%" title="@MarkerTitle(marker)"></div>
+			}
+			<div class="webvisor-progress" style="width:@Percent((Int64)current)%"></div>
+		</div>
+
+		<ol class="webvisor-pages">
+			@foreach (var visited in recording.Timeline.Pages) {
+				<li class="webvisor-page">
+					<button type="button" @onclick="() => SeekAsync(visited.Time)">@TimeText.Format(TimeSpan.FromMilliseconds(visited.Time - recording.Timeline.Start))</button>
+					<span class="webvisor-url">@visited.Url</span>
+				</li>
+			}
+		</ol>
+	</div>
+}
