@@ -53,8 +53,21 @@ public class WebvisorSessionListTests : BunitContext {
 
 		Assert.Equal($"/admin/webvisor/{id}", row.QuerySelector("a")!.GetAttribute("href"));
 		Assert.Contains("6:40", row.TextContent);
-		Assert.Contains("https://shop.test/", row.TextContent);
+		Assert.Equal("/", row.QuerySelector(".webvisor-url")!.TextContent);
+		Assert.Equal("https://shop.test/", row.QuerySelector(".webvisor-url")!.GetAttribute("title"));
 		Assert.Contains("checkout", row.TextContent);
+	}
+
+	[Fact]
+	public async Task Render_ShowsTagsAsPillsAndTakesTableClass() {
+		await RecordAsync(5, "checkout", "order-placed");
+
+		var list = this.Render<WebvisorSessionList>(parameters => parameters.Add(component => component.Class, "table table-sm"));
+
+		list.WaitForAssertion(() => list.Find("tbody tr"));
+
+		Assert.Equal("webvisor-sessions table table-sm", list.Find("table").ClassName);
+		Assert.Equal(["checkout", "order-placed"], list.FindAll("tbody tr .webvisor-tag").Select(tag => tag.TextContent));
 	}
 
 	[Fact]

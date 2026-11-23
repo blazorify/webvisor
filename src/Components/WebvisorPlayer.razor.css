@@ -1,16 +1,21 @@
+/* Colours mix from the surrounding text colour, so the player follows the site's light or dark theme without depending on any CSS framework. Sites can set the --webvisor-* variables to restyle it. */
 .webvisor-player {
 	display: flex;
 	flex-direction: column;
 	gap: 0.75rem;
+	padding: 0.75rem;
+	border: 1px solid var(--webvisor-border, color-mix(in srgb, currentColor 20%, transparent));
+	border-radius: var(--webvisor-radius, 0.5rem);
+	background: var(--webvisor-surface, color-mix(in srgb, currentColor 4%, transparent));
 }
 
 .webvisor-stage {
 	position: relative;
 	overflow: hidden;
 	min-height: 12rem;
-	border: 1px solid #d0d7de;
-	border-radius: 6px;
-	background: #f6f8fa;
+	border: 1px solid var(--webvisor-border, color-mix(in srgb, currentColor 20%, transparent));
+	border-radius: calc(var(--webvisor-radius, 0.5rem) * 0.75);
+	background: color-mix(in srgb, currentColor 8%, transparent);
 }
 
 .webvisor-stage ::deep .webvisor-screen {
@@ -42,7 +47,7 @@
 	margin: -6px 0 0 -6px;
 	border: 2px solid #ffffff;
 	border-radius: 50%;
-	background: #cf222e;
+	background: var(--webvisor-danger, #d1242f);
 	box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
 	transition: transform 50ms linear;
 }
@@ -52,7 +57,7 @@
 	width: 32px;
 	height: 32px;
 	margin: -16px 0 0 -16px;
-	border: 2px solid #cf222e;
+	border: 2px solid var(--webvisor-danger, #d1242f);
 	border-radius: 50%;
 	animation: webvisor-ripple 600ms ease-out forwards;
 }
@@ -90,19 +95,67 @@
 
 .webvisor-controls {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.75rem;
 }
 
+.webvisor-button,
+.webvisor-select {
+	padding: 0.25rem 0.75rem;
+	border: 1px solid var(--webvisor-border, color-mix(in srgb, currentColor 25%, transparent));
+	border-radius: calc(var(--webvisor-radius, 0.5rem) * 0.75);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.webvisor-select option {
+	color: initial;
+}
+
+.webvisor-play {
+	min-width: 5rem;
+	border-color: var(--webvisor-accent, #0969da);
+	background: var(--webvisor-accent, #0969da);
+	color: #ffffff;
+}
+
+.webvisor-button:hover,
+.webvisor-select:hover {
+	filter: brightness(1.1);
+}
+
+.webvisor-button:focus-visible,
+.webvisor-select:focus-visible,
+.webvisor-link:focus-visible {
+	outline: 2px solid var(--webvisor-accent, #0969da);
+	outline-offset: 2px;
+}
+
 .webvisor-time {
 	font-variant-numeric: tabular-nums;
+	color: var(--webvisor-muted, color-mix(in srgb, currentColor 65%, transparent));
+}
+
+.webvisor-skip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	cursor: pointer;
+}
+
+.webvisor-skip input {
+	accent-color: var(--webvisor-accent, #0969da);
 }
 
 .webvisor-timeline {
 	position: relative;
-	height: 1.25rem;
-	border-radius: 4px;
-	background: #ddf4ff;
+	height: 24px;
+	overflow: hidden;
+	border-radius: calc(var(--webvisor-radius, 0.5rem) * 0.5);
+	background: color-mix(in srgb, currentColor 10%, transparent);
 	cursor: pointer;
 }
 
@@ -110,7 +163,7 @@
 	position: absolute;
 	top: 0;
 	bottom: 0;
-	background: repeating-linear-gradient(45deg, #d0d7de, #d0d7de 4px, #eaeef2 4px, #eaeef2 8px);
+	background: repeating-linear-gradient(45deg, color-mix(in srgb, currentColor 22%, transparent) 0 4px, transparent 4px 8px);
 }
 
 .webvisor-progress {
@@ -118,45 +171,71 @@
 	top: 0;
 	bottom: 0;
 	left: 0;
-	border-right: 2px solid #0969da;
-	background: rgba(9, 105, 218, 0.15);
+	border-right: 2px solid var(--webvisor-accent, #0969da);
+	background: color-mix(in srgb, var(--webvisor-accent, #0969da) 30%, transparent);
 	pointer-events: none;
 }
 
 .webvisor-marker {
 	position: absolute;
-	top: 0;
-	bottom: 0;
+	top: 4px;
+	bottom: 4px;
 	width: 2px;
 	margin-left: -1px;
-	background: #57606a;
+	border-radius: 1px;
+	background: var(--webvisor-muted, color-mix(in srgb, currentColor 65%, transparent));
 }
 
 .webvisor-marker-rage-click,
 .webvisor-marker-error {
+	top: 0;
+	bottom: 0;
 	width: 4px;
 	margin-left: -2px;
-	background: #cf222e;
+	background: var(--webvisor-danger, #d1242f);
 }
 
 .webvisor-marker-navigation {
-	background: #0969da;
+	top: 0;
+	bottom: 0;
+	background: var(--webvisor-accent, #0969da);
 }
 
 .webvisor-marker-tag {
-	background: #1a7f37;
+	background: var(--webvisor-success, #1a7f37);
 }
 
 .webvisor-pages {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
 	margin: 0;
-	padding-left: 1.25rem;
+	padding: 0;
+	list-style: none;
 }
 
-.webvisor-page button {
-	margin-right: 0.5rem;
+.webvisor-link {
+	display: inline-flex;
+	gap: 0.75rem;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.webvisor-at {
 	font-variant-numeric: tabular-nums;
+	color: var(--webvisor-muted, color-mix(in srgb, currentColor 65%, transparent));
 }
 
-.webvisor-url {
+.webvisor-link .webvisor-url {
+	color: var(--webvisor-accent, #0969da);
 	overflow-wrap: anywhere;
+}
+
+.webvisor-link:hover .webvisor-url {
+	text-decoration: underline;
 }

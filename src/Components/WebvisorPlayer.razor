@@ -8,19 +8,23 @@
 	<div class="webvisor-player">
 		<div class="webvisor-stage" @ref="stage"></div>
 
-		<div class="webvisor-controls">
-			<button type="button" class="webvisor-play" @onclick="TogglePlayAsync">@(playing ? "Pause" : "Play")</button>
-			<span class="webvisor-time">@TimeText.Format(Elapsed) / @TimeText.Format(Duration)</span>
-			<select class="webvisor-speed" @onchange="ChangeSpeedAsync">
-				@foreach (var speed in Speeds) {
-					<option value="@speed">@(speed)×</option>
-				}
-			</select>
-			<label class="webvisor-skip">
-				<input type="checkbox" checked="@skipIdle" @onchange="ToggleSkipIdleAsync" />
-				Skip idle time
-			</label>
-		</div>
+		@if (Controls is null) {
+			<div class="webvisor-controls">
+				<button type="button" class="webvisor-button webvisor-play" @onclick="TogglePlayAsync">@(playing ? "Pause" : "Play")</button>
+				<span class="webvisor-time">@TimeText.Format(Elapsed) / @TimeText.Format(Duration)</span>
+				<select class="webvisor-select webvisor-speed" aria-label="Playback speed" @onchange="ChangeSpeedAsync">
+					@foreach (var option in Speeds) {
+						<option value="@option" selected="@(option == speed)">@(option)×</option>
+					}
+				</select>
+				<label class="webvisor-skip">
+					<input type="checkbox" checked="@skipIdle" @onchange="ToggleSkipIdleAsync" />
+					Skip idle time
+				</label>
+			</div>
+		} else {
+			@Controls(Context)
+		}
 
 		<div class="webvisor-timeline" @ref="timeline">
 			@foreach (var gap in recording.Timeline.Gaps) {
@@ -33,10 +37,12 @@
 		</div>
 
 		<ol class="webvisor-pages">
-			@foreach (var visited in recording.Timeline.Pages) {
+			@foreach (var visited in pages) {
 				<li class="webvisor-page">
-					<button type="button" @onclick="() => SeekAsync(visited.Time)">@TimeText.Format(TimeSpan.FromMilliseconds(visited.Time - recording.Timeline.Start))</button>
-					<span class="webvisor-url">@visited.Url</span>
+					<button type="button" class="webvisor-link" @onclick="() => SeekToAsync(visited.At)">
+						<span class="webvisor-at">@TimeText.Format(visited.At)</span>
+						<span class="webvisor-url" title="@visited.Url">@UrlText.Path(visited.Url)</span>
+					</button>
 				</li>
 			}
 		</ol>

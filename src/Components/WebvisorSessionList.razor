@@ -7,7 +7,7 @@
 } else if (sessions.Count == 0) {
 	<p class="webvisor-empty">No sessions match.</p>
 } else {
-	<table class="webvisor-sessions">
+	<table class="webvisor-sessions@(Class is null ? "" : " " + Class)">
 		<thead>
 			<tr>
 				<th>Started</th>
@@ -30,11 +30,15 @@
 						}
 					</td>
 					<td>@TimeText.Format(session.Duration)</td>
-					<td class="webvisor-url">@(session.Pages.Count > 0 ? session.Pages[0] : "")</td>
+					<td class="webvisor-url" title="@(session.Pages.Count > 0 ? session.Pages[0] : null)">@(session.Pages.Count > 0 ? UrlText.Path(session.Pages[0]) : "")</td>
 					<td>@session.Pages.Count</td>
 					<td>@session.Clicks</td>
 					<td>@session.Errors</td>
-					<td>@String.Join(", ", session.Tags)</td>
+					<td>
+						@foreach (var tag in session.Tags) {
+							<span class="webvisor-tag">@tag</span>
+						}
+					</td>
 				</tr>
 			}
 		</tbody>

@@ -54,6 +54,21 @@ Add the session list and the player to your admin pages:
 <WebvisorPlayer SessionId="@this.Id" />
 ```
 
+Both come with a neutral look of their own. To use your site's buttons instead of the built-in controls, pass a `Controls` template; it gets the playback state and handlers:
+
+```razor
+<WebvisorPlayer SessionId="@this.Id">
+	<Controls>
+		<button class="btn btn-primary" @onclick="context.TogglePlayAsync">@(context.Playing ? "Pause" : "Play")</button>
+		@foreach (var speed in context.Speeds) {
+			<button class="btn btn-outline-secondary" @onclick="() => context.SetSpeedAsync(speed)">@(speed)×</button>
+		}
+	</Controls>
+</WebvisorPlayer>
+```
+
+The `--webvisor-border`, `--webvisor-surface`, `--webvisor-muted`, `--webvisor-accent`, `--webvisor-danger`, `--webvisor-success` and `--webvisor-radius` CSS variables restyle the rest, and `WebvisorSessionList` takes a `Class` for the table.
+
 ---
 
 ## Documentation
