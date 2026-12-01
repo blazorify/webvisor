@@ -286,9 +286,11 @@ public class RecorderTests : IClassFixture<BrowserHost> {
 				await wait(50);
 
 				await BlazorifyWebvisor.start();
-				BlazorifyWebvisor.tag("accepted");
 				status.textContent = "Accepted visitor";
 				await wait(50);
+
+				// Sends everything above in one batch.
+				BlazorifyWebvisor.tag("accepted");
 			}
 			"""), StoppedRecorder);
 
