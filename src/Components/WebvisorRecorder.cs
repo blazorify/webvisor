@@ -19,11 +19,11 @@ namespace Blazorify.Webvisor.Components {
 		private IOptions<BlazorifyWebvisorOptions> Options { get; set; } = null!;
 
 		/// <summary>
-		/// Whether recording starts on its own. Leave it false until the visitor agrees, then call
-		/// BlazorifyWebvisor.start() from JavaScript.
+		/// Whether the visitor agreed to be recorded, so that recording starts on its own. Off unless the site sets it.
+		/// When they agree later on the same page, call BlazorifyWebvisor.start() from JavaScript.
 		/// </summary>
 		[Parameter]
-		public Boolean Consent { get; set; } = true;
+		public Boolean Consent { get; set; }
 
 		protected override void BuildRenderTree(RenderTreeBuilder builder) {
 			var options = this.Options.Value;

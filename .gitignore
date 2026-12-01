@@ -40,3 +40,6 @@ dist/
 # Custom
 Properties/
 
+# Recordings, in the default StoragePath
+webvisor/
+
