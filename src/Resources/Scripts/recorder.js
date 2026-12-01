@@ -1,9 +1,10 @@
 // Blazorify.Webvisor recorder. Captures the page and what the visitor does on it, and sends it to the
 // site's own server in small batches. The event format is described in EventKind.cs.
 //
-// Privacy: input values are sent as asterisks of the same length unless the field (or an ancestor) has
-// wv-record. Passwords, hidden fields and card fields are never sent. wv-mask masks text, wv-block replaces
-// an element with an empty box, wv-ignore drops its input events. Raw keystrokes are never recorded.
+// Privacy: what a visitor types, in a field or in an editable element, is sent as asterisks of the same length
+// unless that element (or an ancestor) has wv-record. Passwords, hidden fields and card fields are never sent.
+// wv-mask masks text, wv-block replaces an element with an empty box, wv-ignore drops its input events. Raw
+// keystrokes are never recorded.
 
 (() => {
 	const script = document.currentScript;
@@ -21,6 +22,7 @@
 	let queue = [];
 	let token = null;
 	let started = false;
+	let run = 0;
 	let restarting = null;
 	let observer = null;
 	let lastActivity = 0;
@@ -64,7 +66,15 @@
 	}
 
 	function maskText(node, text) {
-		return node.parentElement?.closest(".wv-mask") ? text.replace(/\S/g, "*") : text;
+		const parent = node.parentElement;
+
+		if (parent?.tagName === "TEXTAREA" && !parent.closest(".wv-mask")) {
+			return maskValue(parent, text);
+		}
+
+		const isTyped = parent?.isContentEditable && !parent.closest(".wv-record");
+
+		return isTyped || parent?.closest(".wv-mask") ? text.replace(/\S/g, "*") : text;
 	}
 
 	function attributeValue(element, name, value) {
@@ -150,7 +160,12 @@
 
 	// Sending
 
+	// Timers, tags and requests that outlive a stop still end up here, so this is where nothing gets past it.
 	function push(event) {
+		if (!started) {
+			return;
+		}
+
 		queue.push(event);
 
 		if (queue.length >= flushSize) {
@@ -494,13 +509,21 @@
 
 		started = true;
 
+		const current = ++run;
 		const saved = resume();
+		const created = saved ? saved.token : await createSession();
 
-		token = saved ? saved.token : await createSession();
+		// Stopped while the server was creating the session.
+		if (current !== run) {
+			return;
+		}
+
+		token = created;
 		lastActivity = Date.now();
 
 		if (!token) {
 			started = false;
+			queue = [];
 			return;
 		}
 
@@ -531,6 +554,8 @@
 
 		clearInterval(flushTimer);
 		started = false;
+		run++;
+		queue = [];
 		token = null;
 	}
 

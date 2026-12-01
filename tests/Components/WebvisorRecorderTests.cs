@@ -15,15 +15,27 @@ public class WebvisorRecorderTests : BunitContext {
 		Assert.Equal("/_blazorify/webvisor/recorder.js", script.GetAttribute("src"));
 		Assert.Equal("/_blazorify/webvisor", script.GetAttribute("data-endpoint"));
 		Assert.Equal("300000", script.GetAttribute("data-idle-timeout"));
-		Assert.Equal("true", script.GetAttribute("data-autostart"));
 	}
 
-	[Fact]
-	public void Render_WithoutConsent_DoesNotStartRecording() {
+	/// <summary>
+	/// Renders the recorder with consent not set, refused and given, and expects recording to start on its own only when given.
+	/// </summary>
+	/// <remarks>
+	/// A site that only added the component recorded every visitor at once, before asking any of them.
+	/// </remarks>
+	[Theory]
+	[InlineData(null, "false")]
+	[InlineData(false, "false")]
+	[InlineData(true, "true")]
+	public void Render_StartsRecordingOnlyWithConsent(bool? consent, string autostart) {
 		this.Services.AddBlazorifyWebvisor();
 
-		var script = this.Render<WebvisorRecorder>(parameters => parameters.Add(recorder => recorder.Consent, false)).Find("script");
+		var script = this.Render<WebvisorRecorder>(parameters => {
+			if (consent is not null) {
+				parameters.Add(recorder => recorder.Consent, consent.Value);
+			}
+		}).Find("script");
 
-		Assert.Equal("false", script.GetAttribute("data-autostart"));
+		Assert.Equal(autostart, script.GetAttribute("data-autostart"));
 	}
 }

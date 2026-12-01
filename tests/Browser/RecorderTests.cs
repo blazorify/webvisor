@@ -8,6 +8,8 @@ namespace Blazorify.Webvisor.Tests.Browser;
 
 public class RecorderTests : IClassFixture<BrowserHost> {
 	private const string Recorder = """<script src="/_blazorify/webvisor/recorder.js" data-endpoint="/_blazorify/webvisor" data-idle-timeout="1800000"></script>""";
+	private const string StoppedRecorder = """<script src="/_blazorify/webvisor/recorder.js" data-endpoint="/_blazorify/webvisor" data-idle-timeout="1800000" data-autostart="false"></script>""";
+	private const string ImpatientRecorder = """<script src="/_blazorify/webvisor/recorder.js" data-endpoint="/_blazorify/webvisor" data-idle-timeout="100" data-autostart="false"></script>""";
 
 	private readonly BrowserHost host;
 
@@ -19,8 +21,8 @@ public class RecorderTests : IClassFixture<BrowserHost> {
 	/// Opens the page in a fresh browser, lets the test act on it, stops the recorder so the last batch is sent,
 	/// and returns the session recorded for that page.
 	/// </summary>
-	private async Task<SessionRecording> RecordAsync(string body, Func<IPage, Task> act) {
-		var url = this.host.Page(body + Recorder);
+	private async Task<SessionRecording> RecordAsync(string body, Func<IPage, Task> act, string recorder = Recorder) {
+		var url = this.host.Page(body + recorder);
 		await using var context = await this.host.Browser.NewContextAsync(new BrowserNewContextOptions { ViewportSize = new ViewportSize { Width = 1024, Height = 768 } });
 		var page = await context.NewPageAsync();
 
@@ -209,5 +211,195 @@ public class RecorderTests : IClassFixture<BrowserHost> {
 
 		Assert.False(Element(recording, "id", "go")[3].TryGetProperty("onclick", out _));
 		Assert.DoesNotContain("token-123", recording.EventsJson);
+	}
+
+	/// <summary>
+	/// Sets a tag before recording starts and another one after, and expects only the second in the recording.
+	/// </summary>
+	/// <remarks>
+	/// A checkout page tags itself as it loads, before the visitor has answered the cookie banner. What they did
+	/// before agreeing was kept in the page and sent once they agreed.
+	/// </remarks>
+	[Fact]
+	public async Task Tag_BeforeRecordingStarts_IsNotSent() {
+		var recording = await RecordAsync("<p>Shop</p>", page => page.EvaluateAsync("""
+			async () => {
+				BlazorifyWebvisor.tag("before-consent");
+				await BlazorifyWebvisor.start();
+				BlazorifyWebvisor.tag("after-consent");
+			}
+			"""), StoppedRecorder);
+
+		Assert.Equal(["after-consent"], recording.Events.Where(e => e.Kind == EventKind.Tag).Select(e => e.Data[2].GetString()));
+	}
+
+	/// <summary>
+	/// Sets a tag while the server is still creating the session, and expects it in the recording.
+	/// </summary>
+	/// <remarks>
+	/// A Blazor page tags itself on its first render, often sooner than the session exists. Recording has
+	/// been allowed by then, so the tag must not be lost with the ones set before that.
+	/// </remarks>
+	[Fact]
+	public async Task Tag_WhileRecordingStarts_IsSent() {
+		var recording = await RecordAsync("<p>Shop</p>", page => page.EvaluateAsync("""
+			async () => {
+				const starting = BlazorifyWebvisor.start();
+
+				BlazorifyWebvisor.tag("checkout");
+				await starting;
+			}
+			"""), StoppedRecorder);
+
+		Assert.Contains(recording.Events, e => e.Kind == EventKind.Tag && e.Data[2].GetString() == "checkout");
+	}
+
+	/// <summary>
+	/// Stops the recorder while the server is still creating the session, acts on the page, and expects none of it recorded.
+	/// </summary>
+	/// <remarks>
+	/// A visitor accepts and immediately declines in a cookie banner. The start finished after the stop and turned
+	/// recording back on, and a second stop did nothing.
+	/// </remarks>
+	[Fact]
+	public async Task Stop_WhileRecordingStarts_LeavesRecordingOff() {
+		var recording = await RecordAsync("""<p id="status">Public</p>""", page => page.EvaluateAsync("""
+			async () => {
+				const wait = time => new Promise(resolve => setTimeout(resolve, time));
+				const status = document.getElementById("status").firstChild;
+				const starting = BlazorifyWebvisor.start();
+
+				BlazorifyWebvisor.tag("declined");
+				BlazorifyWebvisor.stop();
+				await starting;
+
+				status.textContent = "Declined visitor";
+				await wait(50);
+
+				// More than a full batch, so a recorder that is still on sends it.
+				for (let click = 0; click < 600; click++) {
+					document.body.click();
+				}
+
+				await wait(300);
+				status.textContent = "Public";
+				await wait(50);
+
+				await BlazorifyWebvisor.start();
+				status.textContent = "Accepted visitor";
+				await wait(50);
+
+				// Sends everything above in one batch.
+				BlazorifyWebvisor.tag("accepted");
+			}
+			"""), StoppedRecorder);
+
+		Assert.Equal(["accepted"], recording.Events.Where(e => e.Kind == EventKind.Tag).Select(e => e.Data[2].GetString()));
+		Assert.DoesNotContain(recording.Events, e => e.Kind == EventKind.Click);
+		Assert.DoesNotContain("Declined visitor", recording.EventsJson);
+
+		// A stopped start that went on regardless would watch the page alongside this one.
+		Assert.Single(recording.Events, e => e.Kind == EventKind.Mutation);
+	}
+
+	/// <summary>
+	/// Stops the recorder while it is replacing an expired session, and expects nothing of the page from after the stop.
+	/// </summary>
+	/// <remarks>
+	/// A visitor comes back after a long pause and declines at once. The new session's snapshot was taken after the
+	/// stop, and sent when they later accepted.
+	/// </remarks>
+	[Fact]
+	public async Task Stop_WhileSessionIsReplaced_LeavesRecordingOff() {
+		var recording = await RecordAsync("""<p id="status">Public</p>""", async page => {
+			await page.EvaluateAsync("() => BlazorifyWebvisor.start()");
+			await page.RouteAsync("**/_blazorify/webvisor/sessions", async route => {
+				await Task.Delay(300);
+				await route.ContinueAsync();
+			});
+			await page.EvaluateAsync("""
+				async () => {
+					const wait = time => new Promise(resolve => setTimeout(resolve, time));
+					const status = document.getElementById("status").firstChild;
+
+					await wait(200);
+					document.body.click();
+					BlazorifyWebvisor.stop();
+
+					status.textContent = "Declined visitor";
+					await wait(600);
+					status.textContent = "Public";
+					await wait(50);
+
+					await BlazorifyWebvisor.start();
+					BlazorifyWebvisor.tag("accepted");
+				}
+				""");
+		}, ImpatientRecorder);
+
+		Assert.Contains(recording.Events, e => e.Kind == EventKind.Tag && e.Data[2].GetString() == "accepted");
+		Assert.DoesNotContain("Declined visitor", recording.EventsJson);
+	}
+
+	/// <summary>
+	/// Types into editable elements, over several lines, and expects asterisks unless the site opted the element in.
+	/// </summary>
+	/// <remarks>
+	/// Rich text editors and chat boxes are editable elements rather than inputs, so what a visitor typed into
+	/// them was sent as ordinary page text.
+	/// </remarks>
+	[Fact]
+	public async Task EditableText_IsMaskedUnlessOptedIn() {
+		var recording = await RecordAsync("""
+			<div id="chat" contenteditable="true">Draft</div>
+			<div id="plain" contenteditable="plaintext-only"></div>
+			<div id="note" contenteditable="true" class="wv-record"></div>
+			<div id="both" class="wv-mask"><div contenteditable="true" class="wv-record" id="inner"></div></div>
+			<p id="page">Shown to everyone</p>
+			""", async page => {
+				await page.ClickAsync("#chat");
+				await page.Keyboard.PressAsync("End");
+				await page.Keyboard.TypeAsync(" my secret");
+				await page.Keyboard.PressAsync("Enter");
+				await page.Keyboard.TypeAsync("second line");
+				await page.Locator("#plain").FillAsync("plain secret");
+				await page.Locator("#note").FillAsync("Public note");
+				await page.Locator("#inner").FillAsync("masked anyway");
+				await page.WaitForTimeoutAsync(50);
+			});
+
+		Assert.Contains("***** ** ******", Text(Element(recording, "id", "chat")));
+		Assert.Equal("***** ******", Text(Element(recording, "id", "plain")));
+		Assert.Equal("Public note", Text(Element(recording, "id", "note")));
+		Assert.Equal("****** ******", Text(Element(recording, "id", "inner")));
+		Assert.Equal("Shown to everyone", Text(Element(recording, "id", "page")));
+		Assert.DoesNotContain("Draft", recording.EventsJson);
+		Assert.DoesNotContain("secret", recording.EventsJson);
+		Assert.DoesNotContain("second", recording.EventsJson);
+	}
+
+	/// <summary>
+	/// Opens a page with textareas that already hold text and changes one of them, and expects asterisks unless opted in.
+	/// </summary>
+	/// <remarks>
+	/// A form shown again after a validation error, or an edit page, carries what the visitor wrote earlier as the
+	/// textarea's own text. Only its value was masked.
+	/// </remarks>
+	[Fact]
+	public async Task TextareaText_IsMaskedUnlessOptedIn() {
+		var recording = await RecordAsync("""
+			<textarea id="message">Earlier words</textarea>
+			<textarea id="note" class="wv-record">Public words</textarea>
+			""", page => page.EvaluateAsync("""
+				async () => {
+					document.getElementById("message").firstChild.data = "Changed words";
+					await new Promise(resolve => setTimeout(resolve, 50));
+				}
+				"""));
+
+		Assert.Equal(new string('*', "Changed words".Length), Text(Element(recording, "id", "message")));
+		Assert.Equal("Public words", Text(Element(recording, "id", "note")));
+		Assert.DoesNotContain("Earlier", recording.EventsJson);
+		Assert.DoesNotContain("Changed", recording.EventsJson);
 	}
 }

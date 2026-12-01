@@ -33,14 +33,22 @@ app.MapBlazorifyWebvisor();
 Add the recorder at the end of `<body>` in `App.razor`:
 
 ```razor
-<WebvisorRecorder />
+<WebvisorRecorder Consent="@this.HasConsent" />
 ```
 
-Input values are recorded as asterisks unless a field opts in:
+Nothing is recorded until your site says so. With `Consent` set, recording starts as the page loads. When the visitor agrees later on the same page, start it from JavaScript, and stop it when they change their mind:
+
+```js
+BlazorifyWebvisor.start();
+BlazorifyWebvisor.stop();
+```
+
+What a visitor types is recorded as asterisks unless the element opts in:
 
 ```razor
 <input name="email" />                  @* replayed as ***** *@
 <input name="city" class="wv-record" />  @* replayed as typed *@
+<div contenteditable="true">...</div>   @* replayed as *****, wv-record opts in *@
 <div class="chat wv-mask">...</div>     @* text masked *@
 <div class="wv-block">...</div>         @* replaced with an empty box *@
 ```
