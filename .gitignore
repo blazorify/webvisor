@@ -43,3 +43,7 @@ Properties/
 # Recordings, in the default StoragePath
 webvisor/
 
+
+# Dot folders are per machine; only .github is shared
+.*/
+!.github/
